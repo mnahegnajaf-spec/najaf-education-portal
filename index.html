@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة الكوادر والمدارس — تربية النجف الأشرف</title>
+<style>
+  :root {
+    --primary: #0f3d2e;
+    --primary-light: #1b5e47;
+    --accent: #b8860b;
+    --accent-soft: #fdf8eb;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --text: #1c2421;
+    --muted: #5c6b65;
+    --border: #dce3e0;
+    --success: #157347;
+    --success-bg: #e8f5ee;
+    --warn: #996500;
+    --warn-bg: #fff8e6;
+    --info: #0c5460;
+    --info-bg: #e6f4f7;
+    --shadow: 0 4px 18px rgba(15, 61, 46, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 1.5rem 1.25rem;
+    border-bottom: 4px solid var(--accent);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .brand-sub {
+    font-size: 0.92rem;
+    color: #e4ede9;
+    margin-top: 0.25rem;
+  }
+
+  .header-badge {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffe89e;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1180px;
+    width: 100%;
+    margin: 1.5rem auto;
+    padding: 0 1.25rem;
+    flex: 1;
+  }
+
+  /* Tabs Navigation */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tab-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.7rem 1.25rem;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary-light);
+    background: #f9fbfa;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 3px 10px rgba(15, 61, 46, 0.22);
+  }
+
+  .tab-panel {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-card.gold {
+    border-top-color: var(--accent);
+  }
+
+  .kpi-card.green {
+    border-top-color: var(--success);
+  }
+
+  .kpi-card.teal {
+    border-top-color: var(--info);
+  }
+
+  .kpi-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0.35rem 0 0.2rem;
+  }
+
+  .kpi-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Cards & Sections */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .card-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .input, .select, .textarea {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(27, 94, 71, 0.12);
+  }
+
+  .input {
+    flex: 1 1 240px;
+  }
+
+  .select {
+    min-width: 185px;
+  }
+
+  .textarea {
+    width: 100%;
+    min-height: 95px;
+    resize: vertical;
+  }
+
+  .btn {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.62rem 1.1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-light);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-accent:hover {
+    filter: brightness(0.94);
+  }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+
+  .btn-outline:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: right;
+  }
+
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    padding: 0.8rem 0.9rem;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f9fbfa;
+  }
+
+  tbody tr:hover {
+    background: #eef5f2;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .badge-surplus {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .badge-vacant {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+
+  .badge-balanced {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+
+  /* Grid 2 cols */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+
+  /* Announcement Box */
+  .notice-box {
+    background: var(--accent-soft);
+    border-right: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .notice-title {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.35rem;
+  }
+
+  .meta-line {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 0.9rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--text);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    left: 1.25rem;
+    background: var(--primary);
+    color: #fff;
+    padding: 0.75rem 1.15rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Footer */
+  footer {
+    background: var(--primary);
+    color: #e2ece8;
+    text-align: center;
+    padding: 1.1rem 1rem;
+    font-size: 0.85rem;
+    border-top: 3px solid var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .brand-title {
+      font-size: 1.25rem;
+    }
+    .kpi-value {
+      font-size: 1.35rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="brand-title">بوابة الكوادر والمدارس — تربية النجف الأشرف</div>
+      <div class="brand-sub">منصة متابعة الفيض والشاغر والتواصل التربوي — مجموعة تربويو النجف الأشرف</div>
+    </div>
+    <div class="header-badge">محافظة النجف الأشرف • تحديث ٢٠٢٦</div>
+  </div>
+</header>
+
+<main>
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist" aria-label="أقسام البوابة">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">📊 النظرة العامة</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="staffing">🏫 سجل الفيض والشاغر</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="announcements">📢 التعميمات والمنشورات</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="submit">✍️ إرسال تحديث أو ملاحظة</button>
+  </nav>
+
+  <!-- Tab 1: Overview -->
+  <section id="overview" class="tab-panel active" role="tabpanel">
+    <div class="kpi-grid" id="kpiContainer"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">ملخص توزيع الملاكات حسب المرحلة</h2>
+        </div>
+        <p class="card-desc">قراءة سريعة لحالة الفائض والشواغر المسجلة في العينة الإرشادية المحدثة.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المرحلة الدراسية</th>
+                <th>المدارس المسجلة</th>
+                <th>إجمالي الفائض</th>
+                <th>إجمالي الشاغر</th>
+              </tr>
+            </thead>
+            <tbody id="stageSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">أحدث التعميمات المنشورة</h2>
+          <button class="btn btn-outline" onclick="switchTab('announcements')">عرض الكل</button>
+        </div>
+        <div id="latestNoticesPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Surplus & Vacancy Registry -->
+  <section id="staffing" class="tab-panel" role="tabpanel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">سجل الفيض والشاغر في المدارس</h2>
+        <button class="btn btn-accent" onclick="exportStaffingCSV()">⬇️ تنزيل CSV</button>
+      </div>
+      <p class="card-desc">ابحث باسم المدرسة أو التخصص، وصفِّ بحسب المرحلة أو الحالة لتسهيل موازنة الملاكات.</p>
+
+      <div class="controls">
+        <input type="text" id="searchInput" class="input" placeholder="ابحث باسم المدرسة، القاطع، أو التخصص...">
+        <select id="stageFilter" class="select">
+          <option value="ALL">جميع المراحل</option>
+          <option value="ابتدائية">ابتدائية</option>
+          <option value="متوسطة">متوسطة</option>
+          <option value="إعدادية">إعدادية</option>
+        </select>
+        <select id="statusFilter" class="select">
+          <option value="ALL">جميع الحالات</option>
+          <option value="فيض">فيض</option>
+          <option value="شاغر">شاغر</option>
+          <option value="متوازن">متوازن</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المدرسة</th>
+              <th>المرحلة</th>
+              <th>القاطع / المنطقة</th>
+              <th>التخصص</th>
+              <th>فائض</th>
+              <th>شاغر</th>
+              <th>الحالة</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="staffingTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Announcements -->
+  <section id="announcements" class="tab-panel" role="tabpanel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">التعميمات والمنشورات التربوية</h2>
+        <button class="btn btn-primary" onclick="switchTab('submit')">+ إضافة منشور جديد</button>
+      </div>
+      <div id="announcementsList"></div>
+    </div>
+  </section>
+
+  <!-- Tab 4: Submit Update -->
+  <section id="submit" class="tab-panel" role="tabpanel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">إضافة سجل فيض أو شاغر</h2>
+        </div>
+        <form id="staffingForm">
+          <div class="form-group">
+            <label class="form-label" for="schoolName">اسم المدرسة</label>
+            <input type="text" id="schoolName" class="input" style="width:100%" required placeholder="مثال: مدرسة الفرات الابتدائية">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="schoolStage">المرحلة الدراسية</label>
+            <select id="schoolStage" class="select" style="width:100%">
+              <option value="ابتدائية">ابتدائية</option>
+              <option value="متوسطة">متوسطة</option>
+              <option value="إعدادية">إعدادية</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="schoolSector">القاطع / المنطقة</label>
+            <input type="text" id="schoolSector" class="input" style="width:100%" required placeholder="مثال: مركز النجف / الكوفة / المناذرة">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="specialty">التخصص / المادة</label>
+            <input type="text" id="specialty" class="input" style="width:100%" required placeholder="مثال: حاسوب، رياضيات، لغة عربية">
+          </div>
+          <div class="grid-2" style="gap:0.75rem">
+            <div class="form-group">
+              <label class="form-label" for="surplusCount">عدد الفائض</label>
+              <input type="number" id="surplusCount" class="input" style="width:100%" min="0" value="0" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="vacantCount">عدد الشاغر</label>
+              <input type="number" id="vacantCount" class="input" style="width:100%" min="0" value="0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="schoolNotes">ملاحظات إضافية</label>
+            <input type="text" id="schoolNotes" class="input" style="width:100%" placeholder="مثال: حاجة ملحة قبل بدء الدوام">
+          </div>
+          <button type="submit" class="btn btn-primary">حفظ السجل في الجدول</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">نشر تعميم أو تنويه للمجتمع التربوي</h2>
+        </div>
+        <form id="noticeForm">
+          <div class="form-group">
+            <label class="form-label" for="noticeTitle">عنوان التعميم أو المنشور</label>
+            <input type="text" id="noticeTitle" class="input" style="width:100%" required placeholder="مثال: ضوابط تحديث بيانات الملاكات">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="noticeCategory">التصنيف</label>
+            <select id="noticeCategory" class="select" style="width:100%">
+              <option value="تنظيم ملاكات">تنظيم ملاكات</option>
+              <option value="مناهج وتقنيات">مناهج وتقنيات</option>
+              <option value="إرشاد وتنويه">إرشاد وتنويه</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="noticeBody">نص المنشور</label>
+            <textarea id="noticeBody" class="textarea" required placeholder="اكتب تفاصيل التعميم أو الملاحظة التربوية بوضوح..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent">نشر التعميم</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  بوابة الكوادر والمدارس — منصة تفاعلية محلية متكاملة (ملف HTML موحّد) • النجف الأشرف
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const STORAGE_KEY = "najaf_edu_portal_data_v1";
+
+  const initialData = {
+    staffing: [
+      { id: 1, school: "ثانوية الغري للبنين", stage: "إعدادية", sector: "مركز النجف", specialty: "حاسوب", surplus: 2, vacant: 0, notes: "متوفر ملاك إضافي" },
+      { id: 2, school: "متوسطة الكوفة للبنات", stage: "متوسطة", sector: "الكوفة", specialty: "رياضيات", surplus: 0, vacant: 2, notes: "شاغر بحاجة إلى سد عاجل" },
+      { id: 3, school: "مدرسة الرافدين الابتدائية", stage: "ابتدائية", sector: "المناذرة", specialty: "معلم صفوف أولية", surplus: 1, vacant: 1, notes: "حالة متوازنة إجمالاً" },
+      { id: 4, school: "إعدادية الحيدرية للبنين", stage: "إعدادية", sector: "الحيدرية", specialty: "فيزياء", surplus: 0, vacant: 1, notes: "شاغر واحد في القسم العلمي" },
+      { id: 5, school: "مدرسة الأنوار الابتدائية", stage: "ابتدائية", sector: "مركز النجف", specialty: "لغة عربية", surplus: 3, vacant: 0, notes: "فائض يمكن نقله ضمن القاطع" }
+    ],
+    announcements: [
+      {
+        id: 1,
+        title: "آلية توحيد بيانات الفيض والشاغر للمدارس",
+        category: "تنظيم ملاكات",
+        body: "يُرجى اعتماد التخصص الدقيق والمرحلة الدراسية عند تسجيل حالات الفائض أو الشاغر لضمان دقة المقارنات وسرعة المعالجة.",
+        date: "٢٠٢٦"
+      },
+      {
+        id: 2,
+        title: "توظيف التقنيات والذكاء الاصطناعي في البيئة التعليمية",
+        category: "مناهج وتقنيات",
+        body: "تشجيع المبادرات المدرسية التي تدمج الأدوات الرقمية الحديثة لدعم تعلم الطلبة وتطوير مهارات الكوادر التعليمية.",
+        date: "٢٠٢٦"
+      }
+    ]
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(initialData);
+      const parsed = JSON.parse(raw);
+      return {
+        staffing: Array.isArray(parsed.staffing) ? parsed.staffing : structuredClone(initialData.staffing),
+        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : structuredClone(initialData.announcements)
+      };
+    } catch {
+      return structuredClone(initialData);
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function getStatus(surplus, vacant) {
+    if (surplus > 0 && vacant === 0) return { label: "فيض", cls: "badge-surplus" };
+    if (vacant > 0 && surplus === 0) return { label: "شاغر", cls: "badge-vacant" };
+    return { label: "متوازن", cls: "badge-balanced" };
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      const active = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active);
+    });
+    document.querySelectorAll(".tab-panel").forEach(panel => {
+      panel.classList.toggle("active", panel.id === tabId);
+    });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  function renderKPIs() {
+    const totalSchools = state.staffing.length;
+    const totalSurplus = state.staffing.reduce((acc, r) => acc + Number(r.surplus || 0), 0);
+    const totalVacant = state.staffing.reduce((acc, r) => acc + Number(r.vacant || 0), 0);
+    const totalNotices = state.announcements.length;
+
+    document.getElementById("kpiContainer").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">المدارس المدرجة</div>
+        <div class="kpi-value">${totalSchools}</div>
+        <div class="kpi-note">سجلات نشطة في الجدول</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">إجمالي حالات الفيض</div>
+        <div class="kpi-value">${totalSurplus}</div>
+        <div class="kpi-note">درجة / ملاك فائض</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">إجمالي حالات الشاغر</div>
+        <div class="kpi-value">${totalVacant}</div>
+        <div class="kpi-note">حاجة مسجلة للتغطية</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-label">التعميمات والمنشورات</div>
+        <div class="kpi-value">${totalNotices}</div>
+        <div class="kpi-note">إشعارات وتنويهات منشورة</div>
+      </div>
+    `;
+  }
+
+  function renderStageSummary() {
+    const stages = ["ابتدائية", "متوسطة", "إعدادية"];
+    const tbody = document.getElementById("stageSummaryBody");
+    tbody.innerHTML = stages.map(st => {
+      const rows = state.staffing.filter(r => r.stage === st);
+      const surplus = rows.reduce((a, b) => a + Number(b.surplus || 0), 0);
+      const vacant = rows.reduce((a, b) => a + Number(b.vacant || 0), 0);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(st)}</strong></td>
+          <td>${rows.length}</td>
+          <td>${surplus}</td>
+          <td>${vacant}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderStaffingTable() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const stageVal = document.getElementById("stageFilter").value;
+    const statusVal = document.getElementById("statusFilter").value;
+
+    const filtered = state.staffing.filter(row => {
+      const st = getStatus(Number(row.surplus), Number(row.vacant));
+      const matchStage = stageVal === "ALL" || row.stage === stageVal;
+      const matchStatus = statusVal === "ALL" || st.label === statusVal;
+      const hay = `${row.school} ${row.sector} ${row.specialty} ${row.notes || ""}`.toLowerCase();
+      const matchQuery = !q || hay.includes(q);
+      return matchStage && matchStatus && matchQuery;
+    });
+
+    const tbody = document.getElementById("staffingTableBody");
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:1.5rem">لا توجد نتائج مطابقة لمعايير البحث الحالية.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(row => {
+      const st = getStatus(Number(row.surplus), Number(row.vacant));
+      return `
+        <tr>
+          <td><strong>${escapeHtml(row.school)}</strong></td>
+          <td>${escapeHtml(row.stage)}</td>
+          <td>${escapeHtml(row.sector)}</td>
+          <td>${escapeHtml(row.specialty)}</td>
+          <td>${Number(row.surplus)}</td>
+          <td>${Number(row.vacant)}</td>
+          <td><span class="badge ${st.cls}">${st.label}</span></td>
+          <td>${escapeHtml(row.notes || "—")}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderAnnouncements() {
+    const listEl = document.getElementById("announcementsList");
+    const previewEl = document.getElementById("latestNoticesPreview");
+
+    const fullHtml = state.announcements.map(item => `
+      <div class="notice-box">
+        <div class="notice-title">${escapeHtml(item.title)} <span class="badge badge-balanced" style="margin-right:0.4rem">${escapeHtml(item.category)}</span></div>
+        <p>${escapeHtml(item.body)}</p>
+        <div class="meta-line">التاريخ: ${escapeHtml(item.date)}</div>
+      </div>
+    `).join("");
+
+    listEl.innerHTML = fullHtml || `<p class="card-desc">لا توجد تعميمات منشورة بعد.</p>`;
+
+    previewEl.innerHTML = state.announcements.slice(0, 2).map(item => `
+      <div class="notice-box">
+        <div class="notice-title">${escapeHtml(item.title)}</div>
+        <p>${escapeHtml(item.body)}</p>
+        <div class="meta-line">${escapeHtml(item.category)} • ${escapeHtml(item.date)}</div>
+      </div>
+    `).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  document.getElementById("searchInput").addEventListener("input", renderStaffingTable);
+  document.getElementById("stageFilter").addEventListener("change", renderStaffingTable);
+  document.getElementById("statusFilter").addEventListener("change", renderStaffingTable);
+
+  document.getElementById("staffingForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const newRow = {
+      id: Date.now(),
+      school: document.getElementById("schoolName").value.trim(),
+      stage: document.getElementById("schoolStage").value,
+      sector: document.getElementById("schoolSector").value.trim(),
+      specialty: document.getElementById("specialty").value.trim(),
+      surplus: Math.max(0, parseInt(document.getElementById("surplusCount").value, 10) || 0),
+      vacant: Math.max(0, parseInt(document.getElementById("vacantCount").value, 10) || 0),
+      notes: document.getElementById("schoolNotes").value.trim()
+    };
+    state.staffing.unshift(newRow);
+    saveState();
+    refreshAll();
+    this.reset();
+    showToast("تمت إضافة سجل المدرسة بنجاح.");
+    switchTab("staffing");
+  });
+
+  document.getElementById("noticeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const newNotice = {
+      id: Date.now(),
+      title: document.getElementById("noticeTitle").value.trim(),
+      category: document.getElementById("noticeCategory").value,
+      body: document.getElementById("noticeBody").value.trim(),
+      date: "٢٠٢٦"
+    };
+    state.announcements.unshift(newNotice);
+    saveState();
+    refreshAll();
+    this.reset();
+    showToast("تم نشر التعميم بنجاح.");
+    switchTab("announcements");
+  });
+
+  function exportStaffingCSV() {
+    const headers = ["المدرسة", "المرحلة", "القاطع", "التخصص", "فائض", "شاغر", "الحالة", "ملاحظات"];
+    const lines = [
+      headers.join(","),
+      ...state.staffing.map(r => {
+        const st = getStatus(Number(r.surplus), Number(r.vacant)).label;
+        const vals = [r.school, r.stage, r.sector, r.specialty, r.surplus, r.vacant, st, r.notes || ""];
+        return vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+      })
+    ];
+    const bom = "﻿";
+    const blob = new Blob([bom + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "najaf-staffing-registry.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("تم تنزيل ملف CSV بنجاح.");
+  }
+
+  function refreshAll() {
+    renderKPIs();
+    renderStageSummary();
+    renderStaffingTable();
+    renderAnnouncements();
+  }
+
+  refreshAll();
+</script>
+</body>
+</html>
