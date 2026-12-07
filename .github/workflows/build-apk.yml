@@ -1,0 +1,122 @@
+name: Build Offline Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Organize Android project files
+        run: |
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/java/com/najaf/eduportal
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+
+          [ -f "index.html" ] && [ ! -f "app/src/main/assets/index.html" ] && mv index.html app/src/main/assets/index.html
+          [ -f "MainActivity.kt" ] && [ ! -f "app/src/main/java/com/najaf/eduportal/MainActivity.kt" ] && mv MainActivity.kt app/src/main/java/com/najaf/eduportal/MainActivity.kt
+          [ -f "activity_main.xml" ] && [ ! -f "app/src/main/res/layout/activity_main.xml" ] && mv activity_main.xml app/src/main/res/layout/activity_main.xml
+
+          if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          fi
+
+          if [ ! -f "app/src/main/res/values/strings.xml" ]; then
+            cat << 'EOF' > app/src/main/res/values/strings.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">بوابة الكوادر والمدارس</string>
+          </resources>
+          EOF
+          fi
+
+          if [ ! -f "app/build.gradle.kts" ]; then
+            cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.najaf.eduportal"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.najaf.eduportal"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.webkit:webkit:1.11.0")
+          }
+          EOF
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "gradle"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Ensure Gradle Wrapper exists
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: najaf-education-portal-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
