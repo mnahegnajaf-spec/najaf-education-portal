@@ -1,99 +1,15 @@
-name: Build Offline Android APK
+name: Build Android APK
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Organize Android project files
-        run: |
-          mkdir -p app/src/main/assets
-          mkdir -p app/src/main/java/com/najaf/eduportal
-          mkdir -p app/src/main/res/layout
-          mkdir -p app/src/main/res/values
-          mkdir -p gradle/wrapper
-
-          [ -f "index.html" ] && mv index.html app/src/main/assets/index.html
-          [ -f "MainActivity.kt" ] && mv MainActivity.kt app/src/main/java/com/najaf/eduportal/MainActivity.kt
-          [ -f "activity_main.xml" ] && mv activity_main.xml app/src/main/res/layout/activity_main.xml
-
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <application
-        android:allowBackup="true"
-        android:label="بوابة الكوادر والمدارس"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-
-        <activity
-            android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-
-    </application>
-
-</manifest>
-EOF
-
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">بوابة الكوادر والمدارس</string>
-</resources>
-EOF
-
-          cat << 'EOF' > app/build.gradle.kts
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
-
-android {
-    namespace = "com.najaf.eduportal"
-    compileSdk = 34
-
-    defaultConfig {
-        applicationId = "com.najaf.eduportal"
-        minSdk = 24
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-}
-
-dependencies {
-    implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.webkit:webkit:1.11.0")
-}
-EOF
-
-          ls -la app/src/main/AndroidManifest.xml
+      - uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -101,17 +17,20 @@ EOF
           java-version: "17"
           distribution: "temurin"
 
-      - name: Ensure Gradle Wrapper exists
+      - name: Prepare folders and verify manifest
         run: |
-          if [ ! -f "./gradlew" ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
-          fi
-          chmod +x ./gradlew
+          mkdir -p app/src/main/assets app/src/main/java/com/najaf/eduportal app/src/main/res/layout app/src/main/res/values
+          [ -f "index.html" ] && cp index.html app/src/main/assets/index.html || true
+          [ -f "MainActivity.kt" ] && cp MainActivity.kt app/src/main/java/com/najaf/eduportal/MainActivity.kt || true
+          [ -f "activity_main.xml" ] && cp activity_main.xml app/src/main/res/layout/activity_main.xml || true
+          ls -la app/src/main/
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: najaf-education-portal-apk
