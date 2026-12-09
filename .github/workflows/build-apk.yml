@@ -28,21 +28,12 @@ jobs:
           [ -f "index.html" ] && cp index.html app/src/main/assets/index.html || true
           [ -f "MainActivity.kt" ] && cp MainActivity.kt app/src/main/java/com/najaf/eduportal/MainActivity.kt || true
           [ -f "activity_main.xml" ] && cp activity_main.xml app/src/main/res/layout/activity_main.xml || true
-
-      ls -la app/src/main/AndroidManifest.xml
+          ls -la app/src/main/AndroidManifest.xml
           if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x ./gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: najaf-education-portal-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
