@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Organize Android project files
+      - - name: Organize Android project files
         run: |
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/najaf/eduportal
@@ -23,9 +23,33 @@ jobs:
           mkdir -p gradle/wrapper
 
           [ -f "AndroidManifest.xml" ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml
+          [ -f "androidmanifest.xml" ] && mv androidmanifest.xml app/src/main/AndroidManifest.xml
           [ -f "index.html" ] && mv index.html app/src/main/assets/index.html
           [ -f "MainActivity.kt" ] && mv MainActivity.kt app/src/main/java/com/najaf/eduportal/MainActivity.kt
           [ -f "activity_main.xml" ] && mv activity_main.xml app/src/main/res/layout/activity_main.xml
+
+          if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:label="بوابة الكوادر والمدارس"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          fi
 
           cat << 'EOF' > app/src/main/res/values/strings.xml
           <?xml version="1.0" encoding="utf-8"?>
