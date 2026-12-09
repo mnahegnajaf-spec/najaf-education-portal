@@ -17,13 +17,79 @@ jobs:
           java-version: "17"
           distribution: "temurin"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
       - name: Prepare folders and verify manifest
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/najaf/eduportal app/src/main/res/layout app/src/main/res/values
           [ -f "index.html" ] && cp index.html app/src/main/assets/index.html || true
           [ -f "MainActivity.kt" ] && cp MainActivity.kt app/src/main/java/com/najaf/eduportal/MainActivity.kt || true
           [ -f "activity_main.xml" ] && cp activity_main.xml app/src/main/res/layout/activity_main.xml || true
-          ls -la app/src/main/
+
+          if [ ! -f "settings.gradle.kts" ]; then
+            cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "NajafEducationPortal"
+          include(":app")
+          EOF
+          fi
+
+          if [ ! -f "app/build.gradle.kts" ]; then
+            cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.najaf.eduportal"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.najaf.eduportal"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0.0"
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.webkit:webkit:1.11.0")
+          }
+          EOF
+          fi
+
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
 
       - name: Build Debug APK
         run: |
