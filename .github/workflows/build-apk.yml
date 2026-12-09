@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - - name: Organize Android project files
+      - name: Organize Android project files
         run: |
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/najaf/eduportal
